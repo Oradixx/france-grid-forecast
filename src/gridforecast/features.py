@@ -20,6 +20,7 @@ FEATURES = [
     'temperature_c', 'temp_day_mean', 'temp_smooth', 'heating_degrees', 'cooling_degrees',
     'lag_48h', 'lag_168h', 'lag_48h_rel', 'lag_168h_rel', 'lag_48h_was_off', 'lag_168h_was_off',
     'temp_delta',
+    'temp_change_48h',
 ]
 TARGET = 'consumption_mw'
 LEVEL = 'level_7d'
@@ -85,6 +86,7 @@ def build(df):
     out['lag_48h_was_off'] = out['is_weekend_or_holiday'].shift(48)
     out['lag_168h_was_off'] = out['is_weekend_or_holiday'].shift(168)
     out['temp_delta'] = t.ewm(halflife=12).mean() - t.shift(48).rolling(168, min_periods=150).mean()
+    out['temp_change_48h'] = t.ewm(halflife=12).mean().diff(48)
     return out
 
 
