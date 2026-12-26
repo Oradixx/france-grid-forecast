@@ -1,0 +1,208 @@
+{
+  "generated_at": "2026-12-21T07:55:22+00:00",
+  "model_signature": "a61a0e",
+  "train_until": "2025-01-01",
+  "test_from": "2025-01-01",
+  "test_until": "2026-12-21T07:00:00+00:00",
+  "weather_note": "observed temperatures (optimistic compared with live forecasts)",
+  "rte_note": "RTE is only scored on real-time data, the version its forecast targets",
+  "overall": {
+    "hours": 17262,
+    "model": {
+      "mape": 2.219386210290165,
+      "mae_mw": 1153.1872405663003,
+      "bias_pct": 0.44315151580147033
+    },
+    "naive_last_week": {
+      "mape": 6.4094113086955895,
+      "mae_mw": 3421.2453317498935,
+      "bias_pct": 0.4377618397354228
+    },
+    "realtime_hours": 1209,
+    "rte_d1": {
+      "mape": 1.4506891058907316,
+      "mae_mw": 863.2699200441136,
+      "bias_pct": 0.321000266805745
+    },
+    "model_on_realtime": {
+      "mape": 2.8657210026413584,
+      "mae_mw": 1650.0767038248391,
+      "bias_pct": 1.6651584522263145
+    },
+    "naive_on_realtime": {
+      "mape": 8.132033528523701,
+      "mae_mw": 4769.947201543975,
+      "bias_pct": -1.7049676437428132
+    }
+  },
+  "monthly_mape": [
+    {
+      "month": "2025-01",
+      "model": 3.38524618400235,
+      "naive_last_week": 10.243117425744416,
+      "rte_d1": null,
+      "data_version": "consolidated"
+    },
+    {
+      "month": "2025-02",
+      "model": 2.3043501877811576,
+      "naive_last_week": 8.212279726862686,
+      "rte_d1": null,
+      "data_version": "consolidated"
+    },
+    {
+      "month": "2025-03",
+      "model": 2.5411845412505096,
+      "naive_last_week": 12.337669476296965,
+      "rte_d1": null,
+      "data_version": "consolidated"
+    },
+    {
+      "month": "2025-04",
+      "model": 2.7314357222651577,
+      "naive_last_week": 6.170866497499813,
+      "rte_d1": null,
+      "data_version": "consolidated"
+    },
+    {
+      "month": "2025-05",
+      "model": 2.1144461637364045,
+      "naive_last_week": 5.50079870577053,
+      "rte_d1": null,
+      "data_version": "consolidated"
+    },
+    {
+      "month": "2025-06",
+      "model": 1.2037903568411004,
+      "naive_last_week": 3.6489832365121058,
+      "rte_d1": null,
+      "data_version": "consolidated"
+    },
+    {
+      "month": "2025-07",
+      "model": 2.0946341325112314,
+      "naive_last_week": 4.730368552023739,
+      "rte_d1": null,
+      "data_version": "consolidated"
+    },
+    {
+      "month": "2025-08",
+      "model": 1.5086291014480426,
+      "naive_last_week": 3.808499280047919,
+      "rte_d1": null,
+      "data_version": "consolidated"
+    },
+    {
+      "month": "2025-09",
+      "model": 1.4388390783488199,
+      "naive_last_week": 2.4041596212118854,
+      "rte_d1": null,
+      "data_version": "consolidated"
+    },
+    {
+      "month": "2025-10",
+      "model": 1.589243925759621,
+      "naive_last_week": 2.895016215405497,
+      "rte_d1": null,
+      "data_version": "consolidated"
+    },
+    {
+      "month": "2025-11",
+      "model": 3.1262550743143316,
+      "naive_last_week": 9.347198515724722,
+      "rte_d1": null,
+      "data_version": "consolidated"
+    },
+    {
+      "month": "2025-12",
+      "model": 2.412284891159755,
+      "naive_last_week": 7.914025789798217,
+      "rte_d1": null,
+      "data_version": "consolidated"
+    },
+    {
+      "month": "2026-01",
+      "model": 2.7147965754021492,
+      "naive_last_week": 10.174385921785339,
+      "rte_d1": null,
+      "data_version": "consolidated"
+    },
+    {
+      "month": "2026-02",
+      "model": 2.1816396653905343,
+      "naive_last_week": 8.640052292863402,
+      "rte_d1": null,
+      "data_version": "consolidated"
+    },
+    {
+      "month": "2026-03",
+      "model": 2.6201777923991174,
+      "naive_last_week": 6.721193560486196,
+      "rte_d1": null,
+      "data_version": "consolidated"
+    },
+    {
+      "month": "2026-04",
+      "model": 2.2209001023149146,
+      "naive_last_week": 9.710461019212621,
+      "rte_d1": null,
+      "data_version": "consolidated"
+    },
+    {
+      "month": "2026-05",
+      "model": 2.407426731228951,
+      "naive_last_week": 5.381605040889053,
+      "rte_d1": null,
+      "data_version": "consolidated"
+    },
+    {
+      "month": "2026-06",
+      "model": 1.6960244149644195,
+      "naive_last_week": 5.346879721646718,
+      "rte_d1": null,
+      "data_version": "consolidated"
+    },
+    {
+      "month": "2026-07",
+      "model": 2.1599125248709834,
+      "naive_last_week": 5.148974714971705,
+      "rte_d1": null,
+      "data_version": "consolidated"
+    },
+    {
+      "month": "2026-08",
+      "model": 1.9273674388740214,
+      "naive_last_week": 3.476607576220192,
+      "rte_d1": null,
+      "data_version": "consolidated"
+    },
+    {
+      "month": "2026-09",
+      "model": 1.3199102797017959,
+      "naive_last_week": 2.082178192604592,
+      "rte_d1": null,
+      "data_version": "consolidated"
+    },
+    {
+      "month": "2026-10",
+      "model": 2.0267976805844317,
+      "naive_last_week": 4.517792900167402,
+      "rte_d1": null,
+      "data_version": "consolidated"
+    },
+    {
+      "month": "2026-11",
+      "model": 2.990806443901743,
+      "naive_last_week": 8.757814233180328,
+      "rte_d1": 1.3187030962034996,
+      "data_version": "real time"
+    },
+    {
+      "month": "2026-12",
+      "model": 2.6815461198039836,
+      "naive_last_week": 7.210638625961796,
+      "rte_d1": 1.6450243348780667,
+      "data_version": "real time"
+    }
+  ]
+}
