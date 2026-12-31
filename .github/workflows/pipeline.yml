@@ -59,6 +59,10 @@ jobs:
           gridforecast backtest --if-stale
           gridforecast train --if-stale
 
+      - name: Train the P10/P90 interval models, only when missing or from other code
+        continue-on-error: true   # without them the forecast is published without its band
+        run: gridforecast train-intervals --if-stale
+
       - name: Forecast tomorrow
         run: gridforecast predict
 
