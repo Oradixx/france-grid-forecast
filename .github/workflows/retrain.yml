@@ -38,6 +38,7 @@ jobs:
       - name: Train, gate, promote
         run: gridforecast train
       - name: Train the P10/P90 interval models
+        continue-on-error: true
         run: gridforecast train-intervals
       - name: Save the lake
         if: always()

@@ -72,9 +72,13 @@ def _main(argv=None):
     df = features.load()
     if args.cmd == 'backtest':
         report, test = model.backtest(df, args.start)
-        report['intervals'] = intervals.backtest(df, test, args.start)
+        try:
+            report['intervals'] = intervals.backtest(df, test, args.start)
+        except Exception as e:  # the band never stops the point forecast, which runs after this step
+            gha.annotate('warning', f'{type(e).__name__}: {e}', title='Backtest reported without its interval part')
+            report['intervals'] = None
         forecast.write_json(report, config.REPORTS / 'backtest.json')
-        print(json.dumps({**report['overall'], 'interval': report['intervals']['overall']['model']}, indent=2))
+        print(json.dumps({**report['overall'], 'interval': report['intervals'] and report['intervals']['overall']['model']}, indent=2))
     elif args.cmd == 'train':
         m, meta = model.train_candidate(df)
         promoted = model.promote(m, meta)

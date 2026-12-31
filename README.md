@@ -67,7 +67,8 @@ Three measures that do not answer the same question:
 The **live** line is the number that counts; the [dashboard](https://oradixx.github.io/france-grid-forecast/)
 updates it every day. The model makes about a third of the naive baseline's error, and RTE's official forecast
 stays clearly better, which is expected from the grid operator's own forecasting team and weather inputs. The
-holdout and the backtest use observed temperatures, not weather forecasts. Autumn and early winter are harder
+holdout and the backtest use observed temperatures, not weather forecasts (except the last 35 hours of the
+backtest, which the archive did not cover yet). Autumn and early winter are harder
 than the summer of the first run (holdout of September 2026: 1.87 %).
 
 **80 % interval (P10-P90)**, same backtest (trained on 2012-2024, tested on the 17,505 hours from 1 January 2025

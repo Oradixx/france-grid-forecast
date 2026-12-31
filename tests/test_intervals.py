@@ -167,3 +167,19 @@ def test_cli_reruns_what_the_interval_needs(grid, lake, trained, interval_backte
     cli.main(['train-intervals', '--if-stale'])
     out = capsys.readouterr().out
     assert 'backtest report matches the code, skipped' in out and 'interval models match the code' in out
+
+
+def test_a_failing_interval_does_not_stop_the_backtest(grid, lake, monkeypatch, tmp_path):
+    def broken(*args):
+        raise ValueError('broken interval')
+    monkeypatch.setattr(config, 'REPORTS', tmp_path)
+    monkeypatch.setattr(intervals, 'backtest', broken)
+    assert cli.main(['backtest', '--start', START]) == 0
+    report = json.loads((tmp_path / 'backtest.json').read_text())
+    assert report['overall']['model']['mape'] > 0 and report['intervals'] is None
+
+
+def test_unreadable_interval_registry_is_stale(tmp_path):
+    (tmp_path / 'intervals').mkdir()
+    (tmp_path / 'intervals' / 'current.json').write_text('{"version": ')
+    assert intervals.is_stale(tmp_path)

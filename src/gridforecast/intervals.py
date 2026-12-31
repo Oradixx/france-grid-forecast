@@ -57,9 +57,12 @@ def _dir(models_dir=None):
 
 
 def is_stale(models_dir=None):
-    """True when there are no interval models, or they were trained by different code."""
+    """True when there are no usable interval models, or they were trained by different code."""
     cur = _dir(models_dir) / 'current.json'
-    return not cur.exists() or not json.loads(cur.read_text())['version'].endswith(code_signature())
+    try:
+        return not json.loads(cur.read_text())['version'].endswith(code_signature())
+    except (OSError, ValueError, KeyError):   # missing or unreadable: train again
+        return True
 
 
 def pinball(y, q, tau):
