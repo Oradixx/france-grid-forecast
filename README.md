@@ -80,7 +80,9 @@ to 31 December 2026). Each bound should miss 10 % of the hours; the pinball loss
 | Constant band around our forecast | 78.4 % (75.4-81.3) | 9.5 % / 12.1 % | 3.4 GW (6.7 %) | 270 MW |
 | Naive: last week × usual weekly change | 79.8 % (75.1-84.2) | 10.4 % / 9.8 % | 10.5 GW (20.8 %) | 873 MW |
 
-In brackets, a 95 % interval from resampling whole weeks. **Our band is too narrow**: it misses its 80 % target by
+In brackets, a 95 % interval from resampling whole weeks. The table comes from a run on macOS; the same code run by
+GitHub Actions the same day, with five more hours of data, holds 75.9 % (73.4-78.4): the last point is not
+significant, and the dashboard shows the GitHub Actions figure. **Our band is too narrow**: it misses its 80 % target by
 5 points, on both sides, and more in 2026 (73.9 %) than in 2025 (76.2 %). A constant band around the point forecast
 (its usual error ratio on the calibration year) is closer to 80 % overall and has a slightly lower pinball loss,
 but it holds 70 % of the hours from November to March and 84 % from April to October: too narrow when consumption
