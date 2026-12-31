@@ -53,34 +53,39 @@ flowchart LR
 
 ## Results
 
-Mean absolute percentage error (MAPE) on hourly national consumption, first run (September 2026):
+Mean absolute percentage error (MAPE) on hourly national consumption, figures of 31 December 2026.
+Three measures that do not answer the same question:
 
-| Evaluation | Our model | RTE day-ahead | Naive (same hour last week) |
-|---|---|---|---|
-| Holdout: last 8 weeks, model trained on everything before | **1.87 %** | 1.45 % | 3.50 % |
-| Backtest: trained on 2012-2024, real-time data of summer 2026 | 2.26 % | 1.43 % | 4.38 % |
-| Backtest: trained on 2012-2024, all of 2025-2026 | 2.23 % | not comparable (see below) | 6.50 % |
+| Measure | Period | Our model | RTE day-ahead | Naive (same hour last week) |
+|---|---|---|---|---|
+| **Live**: forecasts published the day before, real weather forecasts | 90 days, 27 Sep - 30 Dec 2026 | **2.28 %** | 1.64 % | 6.70 % |
+| Live, last 30 scored days | 28 Nov - 30 Dec 2026 | 2.58 % | 1.99 % | 7.65 % |
+| Holdout: the 8 weeks before the last retrain, model trained on everything before | 2 Nov - 28 Dec 2026 | 2.64 % | 1.48 % | 7.98 % |
+| Backtest: trained once on 2012-2024 | 1 Jan 2025 - 31 Dec 2026, 17,505 hours | 2.23 % | not comparable (see below) | 6.42 % |
+| Same backtest, real-time data only | Nov - Dec 2026, 1,452 hours | 2.88 % | 1.48 % | 7.96 % |
 
-The model halves the error of the naive baseline; RTE's official forecast stays better, which is expected
-from the grid operator's own forecasting team and weather inputs. Both evaluations use observed temperatures,
-so they are optimistic: the [live track record](https://oradixx.github.io/france-grid-forecast/), built from
-forecasts really published each day with weather forecasts, is the number that counts.
+The **live** line is the number that counts; the [dashboard](https://oradixx.github.io/france-grid-forecast/)
+updates it every day. The model makes about a third of the naive baseline's error, and RTE's official forecast
+stays clearly better, which is expected from the grid operator's own forecasting team and weather inputs. The
+holdout and the backtest use observed temperatures, not weather forecasts. Autumn and early winter are harder
+than the summer of the first run (holdout of September 2026: 1.87 %).
 
-**80 % interval (P10-P90)**, same backtest (trained on 2012-2024, tested on the 16,113 hours from January 2025
-to 2 November 2026). Each bound should miss 10 % of the hours; the pinball loss scores both bounds, lower is better:
+**80 % interval (P10-P90)**, same backtest (trained on 2012-2024, tested on the 17,505 hours from 1 January 2025
+to 31 December 2026). Each bound should miss 10 % of the hours; the pinball loss scores both bounds, lower is better:
 
 | Band | Hours inside (target 80 %) | Below P10 / above P90 | Mean width | Pinball loss |
 |---|---|---|---|---|
-| Quantile models, calibrated (ours) | **76.3 %** (73.8-78.9) | 11.2 % / 12.5 % | 3.5 GW (7.0 %) | 269 MW |
-| Constant band around our forecast | 78.4 % (75.5-81.2) | 9.1 % / 12.5 % | 3.3 GW (6.6 %) | 263 MW |
-| Naive: last week × usual weekly change | 80.9 % (75.9-85.5) | 10.4 % / 8.7 % | 10.4 GW (20.8 %) | 853 MW |
+| Quantile models, calibrated (ours) | **75.1 %** (72.6-77.6) | 12.2 % / 12.8 % | 3.5 GW (6.8 %) | 276 MW |
+| Constant band around our forecast | 78.4 % (75.4-81.3) | 9.5 % / 12.1 % | 3.4 GW (6.7 %) | 270 MW |
+| Naive: last week × usual weekly change | 79.8 % (75.1-84.2) | 10.4 % / 9.8 % | 10.5 GW (20.8 %) | 873 MW |
 
-In brackets, a 95 % interval from resampling whole weeks. Our band is a little too narrow, mostly on the high
-side. A constant band around the point forecast (its usual error ratio on the calibration year) has a slightly
-lower pinball loss, overall and in each season, but it holds 70 % of the hours from November to March and 83 %
-from April to October: too narrow when consumption is high, too wide in summer. Ours holds 76 % in both seasons
-(wider in winter, narrower in summer), so "80 % interval" means the same thing in January and in July. The live
-band, with weather forecasts, will hold fewer hours.
+In brackets, a 95 % interval from resampling whole weeks. **Our band is too narrow**: it misses its 80 % target by
+5 points, on both sides, and more in 2026 (73.9 %) than in 2025 (76.2 %). A constant band around the point forecast
+(its usual error ratio on the calibration year) is closer to 80 % overall and has a slightly lower pinball loss,
+but it holds 70 % of the hours from November to March and 84 % from April to October: too narrow when consumption
+is high, too wide in summer. Ours holds 74 % and 76 %, so its meaning changes less with the season. Nothing was
+tuned on the test period to improve these figures. The live coverage is not measured yet: the log stores the band
+from its first publication on.
 
 ## Design choices
 
@@ -90,9 +95,12 @@ band, with weather forecasts, will hold fewer hours.
   model never sees features built differently in production.
 - **Published forecasts are immutable.** The log keeps what was published each day; a later re-run the
   same day cannot quietly improve the track record (it is tested). A day missed by a failed run stays
-  missing (the dashboard lists it) rather than being forecast after the fact.
+  missing (the dashboard lists it) rather than being forecast after the fact. Five days are missing in 2026:
+  a column that changed type at the source (6 October), a weather API timeout (13 November), real-time data
+  25 hours late (8 December), and two runs that GitHub started after midnight in Paris, so they counted for the
+  next day (2 and 15 December).
 - **Real issue time, not the planned one.** GitHub Actions starts scheduled runs late: the cron is set
-  at 03:17 UTC and runs started between 09:00 and 10:30 UTC in October 2026. Each forecast logs when it
+  at 03:17 UTC, runs started between 09:00 and 10:30 UTC in October 2026 and up to 23 hours late in December. Each forecast logs when it
   was really issued (`issued_at`), and the dashboard shows it.
 - **Failures explain themselves.** Each failing source is reported as a GitHub Actions annotation (the
   error and the API's answer), readable on the run page without opening the logs. When ODRÉ started
@@ -140,14 +148,19 @@ Real sources are messier than tutorials:
   comparison is now only made on real-time data, and the live scores freeze the measured value the day it
   is first published.
 - **Quantile boosting is over-confident.** With the point model's settings, the raw P10 and P90 models held
-  64 % of the hours of a year they had not seen, not 80 %: the trees fit the training hours more tightly than
+  65 % of the hours of a year they had not seen, not 80 %: the trees fit the training hours more tightly than
   new ones. Early stopping did not help: scikit-learn checks it on a random 10 % of the training hours, which
   sit next to training hours and look just as easy, and it never stopped before the 600 iterations. Calibrating
   each bound on a held-out year fixed most of it; tuning the trees on 2024 did not.
 - **Errors come in runs.** Whether an hour falls outside the band depends on the hours before it (a cold spell,
-  a holiday week): the daily miss rate stays correlated for 2 to 3 days. 16,000 hours are therefore far fewer
+  a holiday week): the daily miss rate stays correlated for 2 to 3 days. 17,500 hours are therefore far fewer
   independent observations, and a binomial interval for the coverage (±0.7 points) is about four times too
   narrow; resampling whole weeks gives ±2.5.
+- **Two sources of temperature.** The model learns from Open-Meteo's archive but receives its forecast API in
+  production, and the two do not agree even on past hours: over 94 issue dates (September to December 2026), the
+  forecast API is 0.8 °C warmer than the archive for the same past hours. A feature that compares tomorrow's
+  temperature with last week's therefore looks better in a backtest than it is live
+  ([#2](https://github.com/Oradixx/france-grid-forecast/pull/2)). Not corrected yet.
 - **Revisions.** Recent real-time values are revised and months move from "real time" to "consolidated"
   to "definitive": staging keeps the most final version of each timestamp.
 

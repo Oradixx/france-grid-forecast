@@ -376,7 +376,7 @@ fetch('data.json').then((r) => r.json()).then((d) => {
     document.getElementById('iv-sub').textContent =
       `P10 and P90 come from two gradient-boosting models trained with a quantile loss, each then moved, on a year they did not see, ` +
       `until it misses ${Math.round((1 - iv.quantiles[1]) * 100)} % of its hours. Backtest on the same ${o.model.hours.toLocaleString('en-GB')} hours as above, ` +
-      'with observed temperatures: the live band will hold fewer hours. In brackets, a 95 % interval of the share inside, resampling whole weeks ' +
+      'with observed temperatures, not the weather forecasts used live: the live share can differ. In brackets, a 95 % interval of the share inside, resampling whole weeks ' +
       '(misses come in runs). The pinball loss scores each bound, lower is better: only a band that is both right and narrow scores low.';
     const ci = (s) => `${fmtPct1(s.coverage_pct)} (${s.coverage_ci95_pct.map((v) => v.toFixed(1)).join('–')})`;
     const row = (name, s) => [name, ci(s), fmtPct1(s.below_p10_pct), fmtPct1(s.above_p90_pct), fmtGW(s.mean_width_mw), Math.round(s.pinball_mw) + ' MW'];
