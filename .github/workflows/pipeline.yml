@@ -59,6 +59,10 @@ jobs:
           gridforecast backtest --if-stale
           gridforecast train --if-stale
 
+      - name: Train the P10/P90 interval models, only when missing or from other code
+        continue-on-error: true   # without them the forecast is published without its band
+        run: gridforecast train-intervals --if-stale
+
       - name: Forecast tomorrow
         run: gridforecast predict
 
@@ -70,12 +74,14 @@ jobs:
         run: gridforecast site --out public
 
       - name: Save the lake
+        id: save
         if: always()
         uses: ./.github/actions/save-lake
 
       - uses: actions/upload-pages-artifact@v4
         id: pages
-        if: always() && hashFiles('public/index.html') != ''
+        # never publish a forecast that is not in the saved log: it could not be scored later
+        if: always() && steps.save.outcome == 'success' && hashFiles('public/index.html') != ''
         with:
           path: public
 

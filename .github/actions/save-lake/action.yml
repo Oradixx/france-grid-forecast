@@ -6,6 +6,9 @@ runs:
     - shell: bash
       working-directory: lake
       run: |
+        if ! base="$(git config --local --get lake.base)"; then
+          echo "::error::The lake was not fully checked out: not saved, the data branch is left untouched"; exit 1
+        fi
         if [ -z "$(ls -A . | grep -v '^.git$')" ]; then echo "Empty lake, nothing to save"; exit 0; fi
         git config user.name "github-actions[bot]"
         git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
@@ -14,5 +17,6 @@ runs:
         git checkout --quiet --orphan snapshot
         git add -A
         git commit --quiet -m "Lake snapshot $(date -u +%Y-%m-%dT%H:%MZ) (run ${{ github.run_id }})"
-        git push --quiet --force origin snapshot:data
+        # Replace only the snapshot this run started from (empty: the branch must not exist yet).
+        git push --quiet --force-with-lease="data:$base" origin snapshot:data
         du -sh --exclude=.git .
