@@ -46,7 +46,8 @@ class Runner:
 
     def action(self, name):
         step = yaml.safe_load((ROOT / '.github/actions' / name / 'action.yml').read_text())['runs']['steps'][0]
-        script = step['run'].replace(URL, str(self.remote)).replace('${{ github.run_id }}', '1')
+        script = step['run'].replace(URL, self.remote.as_uri())  # a plain path would ignore --depth
+        script = script.replace('${{ github.run_id }}', '1')
         assert '${{' not in script
         cwd = self.work / step.get('working-directory', '.')
         if not cwd.exists():
@@ -89,6 +90,7 @@ def test_a_normal_run_replaces_the_snapshot_it_started_from(runner):
     runner.publish('day 1')
     assert runner.action('checkout-lake') == 0
     assert (runner.lake / LOG).read_text() == 'day 1'
+    assert git('rev-parse', '--is-shallow-repository', cwd=runner.lake) == 'true'
     runner.write('day 1, day 2')
     assert runner.action('save-lake') == 0
     assert runner.published() == 'day 1, day 2'
@@ -114,6 +116,15 @@ def test_a_half_finished_checkout_is_never_saved(runner):
     (runner.lake / 'current.json').write_text('{}')  # some files made it, the log did not
     assert runner.action('save-lake') != 0
     assert runner.published() == 'history'
+
+
+def test_an_unfinished_first_checkout_is_never_saved(runner):
+    """Without a data branch, nothing on the remote would refuse the push: only the missing marker does."""
+    git('init', '--quiet', '-b', 'data', 'lake', cwd=runner.work)
+    git('remote', 'add', 'origin', runner.remote.as_uri(), cwd=runner.lake)
+    runner.write('partial')
+    assert runner.action('save-lake') != 0
+    assert git('branch', '--list', 'data', cwd=runner.remote) == ''
 
 
 def test_a_lake_without_its_own_repository_is_never_saved(runner):

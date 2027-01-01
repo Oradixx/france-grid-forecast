@@ -74,12 +74,14 @@ jobs:
         run: gridforecast site --out public
 
       - name: Save the lake
+        id: save
         if: always()
         uses: ./.github/actions/save-lake
 
       - uses: actions/upload-pages-artifact@v4
         id: pages
-        if: always() && hashFiles('public/index.html') != ''
+        # never publish a forecast that is not in the saved log: it could not be scored later
+        if: always() && steps.save.outcome == 'success' && hashFiles('public/index.html') != ''
         with:
           path: public
 
