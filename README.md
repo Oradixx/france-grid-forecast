@@ -128,7 +128,8 @@ from its first publication on.
   a retrain on the next run (the model version carries a hash of its definition).
 - **The lake is a git branch.** The `data` branch holds a single snapshot commit (raw Parquet, forecast log,
   models, reports), rewritten by each run: free, versioned by the forecast log itself, and it keeps the
-  `main` history for code only.
+  `main` history for code only. The forecast log cannot be downloaded again, so a run only replaces the
+  snapshot it started from: if the branch cannot be read, or changed in the meantime, nothing is saved.
 
 ## What the data taught me
 

@@ -62,6 +62,14 @@ def _band(rows, models_dir=None):
     return lo.round(0), hi.round(0), meta['version']
 
 
+def _write_log(df, path):
+    """Replace the log atomically: the lake is saved even when a run is cancelled, and a truncated
+    log would overwrite the only data that cannot be downloaded again."""
+    tmp = path.with_suffix('.tmp')
+    df.to_parquet(tmp, index=False)
+    tmp.replace(path)
+
+
 def append(new, path=None, replace=False):
     """Add a day's forecast to the log. A published forecast is never rewritten: re-running the
     pipeline later the same day (with more data) would otherwise improve the track record after
@@ -78,7 +86,7 @@ def append(new, path=None, replace=False):
             log.warning('replacing the forecast issued on %s', day)
             old = old[old['issue_date'] != day]
         new = pd.concat([old, new], ignore_index=True)
-    new.sort_values(['target_hour_utc', 'issue_date']).to_parquet(path, index=False)
+    _write_log(new.sort_values(['target_hour_utc', 'issue_date']), path)
     return new
 
 
@@ -101,7 +109,7 @@ def evaluate(df, path=None):
     now = df.reindex(fc['target_hour_utc'])
     fc['actual_mw'] = fc['actual_mw'].fillna(pd.Series(now[TARGET].to_numpy(), index=fc.index))
     fc['rte_published_mw'] = fc['rte_published_mw'].fillna(pd.Series(now['rte_forecast_d1_mw'].to_numpy(), index=fc.index))
-    fc.to_parquet(path, index=False)
+    _write_log(fc, path)
 
     # RTE may publish its day-ahead forecast after our run: score the version it published
     m = fc.assign(rte=fc['rte_published_mw'].fillna(fc['rte_forecast_d1_mw']))
