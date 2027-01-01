@@ -75,8 +75,8 @@ temperatures, not weather forecasts (except for the last day, which the archive 
 
 | Replay | Before | After | Gain (points) | P10-P90 coverage |
 |---|---|---|---|---|
-| 90 days, 27 Sep - 30 Dec 2026, weather files really used | 2.31 % | 1.97 % | 0.34 (0.15 to 0.53) | 79.6 % → 78.4 % |
-| 724 days, 2025-2026, "before" weather rebuilt from archived forecasts | 2.25 % | 1.91 % | 0.34 (0.25 to 0.42) | 76.5 % → 78.4 % |
+| 90 forecasts issued 27 Sep - 30 Dec 2026, weather files really used | 2.31 % | 1.97 % | 0.34 (0.15 to 0.53) | 79.6 % → 78.4 % |
+| 724 forecasts, 2025-2026, "before" weather rebuilt from archived forecasts | 2.25 % | 1.91 % | 0.34 (0.25 to 0.42) | 76.5 % → 78.4 % |
 
 **80 % interval (P10-P90)**, same backtest (trained on 2012-2024, tested on the 17,542 hours from 1 January 2025
 to 1 January 2027). Each bound should miss 10 % of the hours; the pinball loss scores both bounds, lower is better:

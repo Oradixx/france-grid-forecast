@@ -129,8 +129,10 @@ def test_realtime_survives_a_column_sent_as_text(tmp_path, monkeypatch, capsys):
     assert 'converted back to numbers (1 non-numeric values set to null)' in out
 
 
-def _meteo_payload(cities=8, hole=None):
+def _meteo_payload(cities=8, hole=None, misplaced=None):
     hours = pd.date_range('2026-12-26', periods=240, freq='h').strftime('%Y-%m-%dT%H:%M').tolist()
+    if misplaced is not None:
+        hours[misplaced] = '2027-02-01T00:00'   # still 240 hours, but not the right ones
     payload = [{'hourly': {'time': hours, 'temperature_2m': [5.0] * 240}} for _ in range(cities)]
     if hole is not None:
         payload[3]['hourly']['temperature_2m'][hole] = None
@@ -148,7 +150,8 @@ def test_weather_forecast_comes_from_the_model_of_the_archive(tmp_path, monkeypa
     assert out.groupby('city').size().to_dict() == {c: 240 for c in config.CITIES}
 
 
-@pytest.mark.parametrize('payload', [_meteo_payload(hole=200), _meteo_payload(cities=7)], ids=['missing hour', 'missing city'])
+@pytest.mark.parametrize('payload', [_meteo_payload(hole=200), _meteo_payload(cities=7), _meteo_payload(misplaced=180)],
+                         ids=['missing hour', 'missing city', 'misplaced hour'])
 def test_an_incomplete_weather_forecast_stops_the_run(payload, tmp_path, monkeypatch):
     monkeypatch.setattr(config, 'RAW_ECO2MIX', tmp_path / 'eco2mix')
     monkeypatch.setattr(config, 'RAW_WEATHER', tmp_path / 'weather')
