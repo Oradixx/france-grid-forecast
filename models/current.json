@@ -1,0 +1,78 @@
+{
+  "version": "20270101-dc552b",
+  "trained_at": "2027-01-02T00:07:16+00:00",
+  "data_until": "2027-01-01T23:00:00+00:00",
+  "rows": 131308,
+  "holdout": {
+    "from": "2026-11-06T00:00:00+00:00",
+    "days": 56,
+    "hours": 1368,
+    "model": {
+      "mape": 2.100077665451603,
+      "mae_mw": 1204.278100819922,
+      "bias_pct": 0.48012580702119567
+    },
+    "naive_last_week": {
+      "mape": 7.845791821087575,
+      "mae_mw": 4561.086622807017,
+      "bias_pct": 0.16543687760790995
+    },
+    "realtime_hours": 1368,
+    "rte_d1": {
+      "mape": 1.5453232545422069,
+      "mae_mw": 910.5224780701755,
+      "bias_pct": 0.19365500001942434
+    },
+    "model_on_realtime": {
+      "mape": 2.100077665451603,
+      "mae_mw": 1204.278100819922,
+      "bias_pct": 0.48012580702119567
+    },
+    "naive_on_realtime": {
+      "mape": 7.845791821087575,
+      "mae_mw": 4561.086622807017,
+      "bias_pct": 0.16543687760790995
+    }
+  },
+  "gate": {
+    "passed": true,
+    "reasons": [],
+    "rules": {
+      "max_mape": 6.0,
+      "min_gain_vs_naive": 0.25
+    }
+  },
+  "params": {
+    "max_iter": 600,
+    "learning_rate": 0.05,
+    "max_leaf_nodes": 48,
+    "min_samples_leaf": 40,
+    "l2_regularization": 1.0,
+    "random_state": 0
+  },
+  "recency_half_life_years": 2.0,
+  "target": "consumption_mw / level_7d",
+  "features": [
+    "hour",
+    "dow",
+    "doy_sin",
+    "doy_cos",
+    "is_holiday",
+    "is_bridge",
+    "is_weekend_or_holiday",
+    "temperature_c",
+    "temp_day_mean",
+    "temp_smooth",
+    "heating_degrees",
+    "cooling_degrees",
+    "lag_48h",
+    "lag_168h",
+    "lag_48h_rel",
+    "lag_168h_rel",
+    "lag_48h_was_off",
+    "lag_168h_was_off",
+    "temp_delta",
+    "temp_change_48h"
+  ],
+  "sklearn_version": "1.8.0"
+}

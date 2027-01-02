@@ -1,0 +1,32 @@
+{
+  "version": "20270101-9db233",
+  "trained_at": "2027-01-02T00:07:28+00:00",
+  "data_until": "2027-01-01T23:00:00+00:00",
+  "rows": 131308,
+  "quantiles": [
+    0.1,
+    0.9
+  ],
+  "calibration": {
+    "from": "2026-01-01T00:00:00+00:00",
+    "until": "2027-01-01T23:00:00+00:00",
+    "hours": 8783,
+    "uncalibrated": {
+      "coverage_pct": 61.68735056358875,
+      "below_p10_pct": 20.16395309119891,
+      "above_p90_pct": 18.182853239212115
+    },
+    "p10_moved_down_pct": 0.9737453480428468,
+    "p90_moved_up_pct": 0.931480771411407
+  },
+  "params": {
+    "max_iter": 600,
+    "learning_rate": 0.05,
+    "max_leaf_nodes": 48,
+    "min_samples_leaf": 40,
+    "l2_regularization": 1.0,
+    "random_state": 0
+  },
+  "point_model_signature": "dc552b",
+  "sklearn_version": "1.8.0"
+}

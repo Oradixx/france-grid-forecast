@@ -1,0 +1,561 @@
+{
+  "generated_at": "2027-01-02T00:06:36+00:00",
+  "model_signature": "dc552b",
+  "train_until": "2025-01-01",
+  "test_from": "2025-01-01",
+  "test_until": "2027-01-01T23:00:00+00:00",
+  "weather_note": "observed temperatures (optimistic compared with live forecasts)",
+  "rte_note": "RTE is only scored on real-time data, the version its forecast targets",
+  "overall": {
+    "hours": 17542,
+    "model": {
+      "mape": 1.8665871345514495,
+      "mae_mw": 959.3178802332628,
+      "bias_pct": 0.13849421231497092
+    },
+    "naive_last_week": {
+      "mape": 6.424825039638496,
+      "mae_mw": 3431.0135531866376,
+      "bias_pct": 0.4965247869204577
+    },
+    "realtime_hours": 1489,
+    "rte_d1": {
+      "mape": 1.5267532763299732,
+      "mae_mw": 895.4113498992613,
+      "bias_pct": 0.203647962653687
+    },
+    "model_on_realtime": {
+      "mape": 2.108189691384357,
+      "mae_mw": 1199.1321276936364,
+      "bias_pct": 0.6714805606854282
+    },
+    "naive_on_realtime": {
+      "mape": 7.989691988327991,
+      "mae_mw": 4631.40967092008,
+      "bias_pct": -0.6097467741029301
+    }
+  },
+  "monthly_mape": [
+    {
+      "month": "2025-01",
+      "model": 2.1663475565496846,
+      "naive_last_week": 10.243117425744416,
+      "rte_d1": null,
+      "data_version": "consolidated"
+    },
+    {
+      "month": "2025-02",
+      "model": 2.148050267752821,
+      "naive_last_week": 8.212279726862686,
+      "rte_d1": null,
+      "data_version": "consolidated"
+    },
+    {
+      "month": "2025-03",
+      "model": 2.3682436915843827,
+      "naive_last_week": 12.337669476296965,
+      "rte_d1": null,
+      "data_version": "consolidated"
+    },
+    {
+      "month": "2025-04",
+      "model": 2.429127737218712,
+      "naive_last_week": 6.170866497499813,
+      "rte_d1": null,
+      "data_version": "consolidated"
+    },
+    {
+      "month": "2025-05",
+      "model": 1.9379096979860195,
+      "naive_last_week": 5.50079870577053,
+      "rte_d1": null,
+      "data_version": "consolidated"
+    },
+    {
+      "month": "2025-06",
+      "model": 1.0681941427000161,
+      "naive_last_week": 3.6489832365121058,
+      "rte_d1": null,
+      "data_version": "consolidated"
+    },
+    {
+      "month": "2025-07",
+      "model": 1.9735690383627742,
+      "naive_last_week": 4.730368552023739,
+      "rte_d1": null,
+      "data_version": "consolidated"
+    },
+    {
+      "month": "2025-08",
+      "model": 1.5503197881049409,
+      "naive_last_week": 3.808499280047919,
+      "rte_d1": null,
+      "data_version": "consolidated"
+    },
+    {
+      "month": "2025-09",
+      "model": 1.108941896827252,
+      "naive_last_week": 2.4041596212118854,
+      "rte_d1": null,
+      "data_version": "consolidated"
+    },
+    {
+      "month": "2025-10",
+      "model": 1.3852681676494116,
+      "naive_last_week": 2.895016215405497,
+      "rte_d1": null,
+      "data_version": "consolidated"
+    },
+    {
+      "month": "2025-11",
+      "model": 2.2526390725280097,
+      "naive_last_week": 9.347198515724722,
+      "rte_d1": null,
+      "data_version": "consolidated"
+    },
+    {
+      "month": "2025-12",
+      "model": 1.7994860659852767,
+      "naive_last_week": 7.914025789798217,
+      "rte_d1": null,
+      "data_version": "consolidated"
+    },
+    {
+      "month": "2026-01",
+      "model": 1.9672267437341369,
+      "naive_last_week": 10.174385921785339,
+      "rte_d1": null,
+      "data_version": "consolidated"
+    },
+    {
+      "month": "2026-02",
+      "model": 1.6659829572178728,
+      "naive_last_week": 8.640052292863402,
+      "rte_d1": null,
+      "data_version": "consolidated"
+    },
+    {
+      "month": "2026-03",
+      "model": 2.1452609907182505,
+      "naive_last_week": 6.721193560486196,
+      "rte_d1": null,
+      "data_version": "consolidated"
+    },
+    {
+      "month": "2026-04",
+      "model": 1.868739149524211,
+      "naive_last_week": 9.710461019212621,
+      "rte_d1": null,
+      "data_version": "consolidated"
+    },
+    {
+      "month": "2026-05",
+      "model": 2.3231365448229253,
+      "naive_last_week": 5.381605040889053,
+      "rte_d1": null,
+      "data_version": "consolidated"
+    },
+    {
+      "month": "2026-06",
+      "model": 1.664137270829167,
+      "naive_last_week": 5.346879721646718,
+      "rte_d1": null,
+      "data_version": "consolidated"
+    },
+    {
+      "month": "2026-07",
+      "model": 2.0651132389533413,
+      "naive_last_week": 5.148974714971705,
+      "rte_d1": null,
+      "data_version": "consolidated"
+    },
+    {
+      "month": "2026-08",
+      "model": 1.7733155047851206,
+      "naive_last_week": 3.476607576220192,
+      "rte_d1": null,
+      "data_version": "consolidated"
+    },
+    {
+      "month": "2026-09",
+      "model": 1.2557193959271673,
+      "naive_last_week": 2.082178192604592,
+      "rte_d1": null,
+      "data_version": "consolidated"
+    },
+    {
+      "month": "2026-10",
+      "model": 1.6281733332496222,
+      "naive_last_week": 4.517792900167402,
+      "rte_d1": null,
+      "data_version": "consolidated"
+    },
+    {
+      "month": "2026-11",
+      "model": 2.247766339946268,
+      "naive_last_week": 8.757814233180328,
+      "rte_d1": 1.3187030962034996,
+      "data_version": "real time"
+    },
+    {
+      "month": "2026-12",
+      "model": 1.9195911808303479,
+      "naive_last_week": 7.150591523223825,
+      "rte_d1": 1.625048320659323,
+      "data_version": "real time"
+    },
+    {
+      "month": "2027-01",
+      "model": 3.701073886888653,
+      "naive_last_week": 10.839401178080605,
+      "rte_d1": 4.593337944730962,
+      "data_version": "real time"
+    }
+  ],
+  "intervals": {
+    "signature": "9db233",
+    "quantiles": [
+      0.1,
+      0.9
+    ],
+    "nominal_coverage_pct": 80,
+    "calibration": {
+      "from": "2024-01-01T00:00:00+00:00",
+      "until": "2024-12-31T23:00:00+00:00",
+      "hours": 8783,
+      "uncalibrated": {
+        "coverage_pct": 63.7595354662416,
+        "below_p10_pct": 19.583285893202778,
+        "above_p90_pct": 16.668564271888876
+      },
+      "p10_moved_down_pct": 0.9164451677952096,
+      "p90_moved_up_pct": 0.6728035896946515
+    },
+    "overall": {
+      "model": {
+        "hours": 17542,
+        "coverage_pct": 77.49401436552274,
+        "coverage_ci95_pct": [
+          75.14601902926628,
+          79.85716330535087
+        ],
+        "below_p10_pct": 10.004560483411241,
+        "above_p90_pct": 12.501425151066012,
+        "mean_width_mw": 3168.4363457640293,
+        "mean_width_pct": 6.162436380637618,
+        "pinball_p10_mw": 230.70254938374185,
+        "pinball_p90_mw": 243.0622328716523,
+        "pinball_mw": 236.88239112769708
+      },
+      "constant_band": {
+        "hours": 17542,
+        "coverage_pct": 78.14958385588872,
+        "coverage_ci95_pct": [
+          75.55672231471553,
+          80.73426917857415
+        ],
+        "below_p10_pct": 9.62832060198381,
+        "above_p90_pct": 12.222095542127466,
+        "mean_width_mw": 2898.0355562491104,
+        "mean_width_pct": 5.702981073891237,
+        "pinball_p10_mw": 218.83278335368655,
+        "pinball_p90_mw": 232.8073275858789,
+        "pinball_mw": 225.82005546978274
+      },
+      "naive_band": {
+        "hours": 17542,
+        "coverage_pct": 79.74005244555923,
+        "coverage_ci95_pct": [
+          75.05351743770575,
+          84.07931811654149
+        ],
+        "below_p10_pct": 10.40360278189488,
+        "above_p90_pct": 9.85634477254589,
+        "mean_width_mw": 10512.048414311534,
+        "mean_width_pct": 20.75829353684588,
+        "pinball_p10_mw": 853.4148827839024,
+        "pinball_p90_mw": 891.8356834478475,
+        "pinball_mw": 872.6252831158749
+      }
+    },
+    "crossed_hours": 0,
+    "point_outside_band_pct": 3.579979477824649,
+    "monthly": [
+      {
+        "month": "2025-01",
+        "hours": 743,
+        "coverage_pct": 79.40780619111709,
+        "below_p10_pct": 9.55585464333782,
+        "above_p90_pct": 11.036339165545089,
+        "mean_width_mw": 4643.219970733767,
+        "pinball_mw": 314.2108560040747,
+        "constant_band_coverage_pct": 70.2557200538358,
+        "naive_band_coverage_pct": 54.104979811574694
+      },
+      {
+        "month": "2025-02",
+        "hours": 672,
+        "coverage_pct": 79.31547619047619,
+        "below_p10_pct": 12.053571428571429,
+        "above_p90_pct": 8.630952380952381,
+        "mean_width_mw": 4345.3561774096415,
+        "pinball_mw": 309.31276435052087,
+        "constant_band_coverage_pct": 70.38690476190477,
+        "naive_band_coverage_pct": 71.875
+      },
+      {
+        "month": "2025-03",
+        "hours": 743,
+        "coverage_pct": 80.08075370121131,
+        "below_p10_pct": 9.421265141318976,
+        "above_p90_pct": 10.497981157469717,
+        "mean_width_mw": 4431.966306493409,
+        "pinball_mw": 300.7901720024323,
+        "constant_band_coverage_pct": 67.6985195154778,
+        "naive_band_coverage_pct": 44.414535666218036
+      },
+      {
+        "month": "2025-04",
+        "hours": 720,
+        "coverage_pct": 71.66666666666667,
+        "below_p10_pct": 8.194444444444445,
+        "above_p90_pct": 20.13888888888889,
+        "mean_width_mw": 2986.1772917880908,
+        "pinball_mw": 278.95798223860277,
+        "constant_band_coverage_pct": 63.47222222222222,
+        "naive_band_coverage_pct": 85.69444444444444
+      },
+      {
+        "month": "2025-05",
+        "hours": 744,
+        "coverage_pct": 77.28494623655914,
+        "below_p10_pct": 8.46774193548387,
+        "above_p90_pct": 14.24731182795699,
+        "mean_width_mw": 2549.2405175285685,
+        "pinball_mw": 205.93968536088087,
+        "constant_band_coverage_pct": 75.67204301075269,
+        "naive_band_coverage_pct": 83.46774193548387
+      },
+      {
+        "month": "2025-06",
+        "hours": 720,
+        "coverage_pct": 82.5,
+        "below_p10_pct": 2.361111111111111,
+        "above_p90_pct": 15.138888888888888,
+        "mean_width_mw": 2150.154274568037,
+        "pinball_mw": 147.59384924439996,
+        "constant_band_coverage_pct": 91.94444444444444,
+        "naive_band_coverage_pct": 92.77777777777779
+      },
+      {
+        "month": "2025-07",
+        "hours": 744,
+        "coverage_pct": 72.58064516129032,
+        "below_p10_pct": 20.698924731182796,
+        "above_p90_pct": 6.720430107526881,
+        "mean_width_mw": 2500.9331718204207,
+        "pinball_mw": 228.0741445221529,
+        "constant_band_coverage_pct": 78.09139784946237,
+        "naive_band_coverage_pct": 90.7258064516129
+      },
+      {
+        "month": "2025-08",
+        "hours": 744,
+        "coverage_pct": 75.26881720430107,
+        "below_p10_pct": 9.13978494623656,
+        "above_p90_pct": 15.591397849462366,
+        "mean_width_mw": 1981.279610689143,
+        "pinball_mw": 156.14084356779904,
+        "constant_band_coverage_pct": 86.96236559139786,
+        "naive_band_coverage_pct": 99.05913978494624
+      },
+      {
+        "month": "2025-09",
+        "hours": 720,
+        "coverage_pct": 82.63888888888889,
+        "below_p10_pct": 4.027777777777778,
+        "above_p90_pct": 13.333333333333334,
+        "mean_width_mw": 1867.8588678443643,
+        "pinball_mw": 120.51582096900452,
+        "constant_band_coverage_pct": 95.0,
+        "naive_band_coverage_pct": 99.02777777777779
+      },
+      {
+        "month": "2025-10",
+        "hours": 744,
+        "coverage_pct": 86.29032258064517,
+        "below_p10_pct": 4.301075268817205,
+        "above_p90_pct": 9.408602150537634,
+        "mean_width_mw": 2475.1518096838818,
+        "pinball_mw": 156.23400804931887,
+        "constant_band_coverage_pct": 89.65053763440861,
+        "naive_band_coverage_pct": 97.17741935483872
+      },
+      {
+        "month": "2025-11",
+        "hours": 720,
+        "coverage_pct": 67.91666666666667,
+        "below_p10_pct": 11.666666666666666,
+        "above_p90_pct": 20.416666666666668,
+        "mean_width_mw": 3869.8354585012953,
+        "pinball_mw": 392.3170336053171,
+        "constant_band_coverage_pct": 71.52777777777779,
+        "naive_band_coverage_pct": 68.75
+      },
+      {
+        "month": "2025-12",
+        "hours": 744,
+        "coverage_pct": 82.39247311827957,
+        "below_p10_pct": 8.736559139784946,
+        "above_p90_pct": 8.870967741935484,
+        "mean_width_mw": 3595.1118775185614,
+        "pinball_mw": 241.46506464011634,
+        "constant_band_coverage_pct": 79.97311827956989,
+        "naive_band_coverage_pct": 68.14516129032258
+      },
+      {
+        "month": "2026-01",
+        "hours": 744,
+        "coverage_pct": 79.3010752688172,
+        "below_p10_pct": 9.946236559139784,
+        "above_p90_pct": 10.75268817204301,
+        "mean_width_mw": 5118.932989087344,
+        "pinball_mw": 332.4881124244017,
+        "constant_band_coverage_pct": 75.94086021505376,
+        "naive_band_coverage_pct": 60.215053763440864
+      },
+      {
+        "month": "2026-02",
+        "hours": 672,
+        "coverage_pct": 87.35119047619048,
+        "below_p10_pct": 4.910714285714286,
+        "above_p90_pct": 7.738095238095238,
+        "mean_width_mw": 4272.132169536523,
+        "pinball_mw": 251.18016904876583,
+        "constant_band_coverage_pct": 80.95238095238095,
+        "naive_band_coverage_pct": 70.68452380952381
+      },
+      {
+        "month": "2026-03",
+        "hours": 743,
+        "coverage_pct": 80.61911170928667,
+        "below_p10_pct": 4.979811574697174,
+        "above_p90_pct": 14.401076716016151,
+        "mean_width_mw": 3994.507552735499,
+        "pinball_mw": 287.4177372753945,
+        "constant_band_coverage_pct": 67.83310901749664,
+        "naive_band_coverage_pct": 76.71601615074024
+      },
+      {
+        "month": "2026-04",
+        "hours": 720,
+        "coverage_pct": 84.02777777777779,
+        "below_p10_pct": 7.5,
+        "above_p90_pct": 8.472222222222223,
+        "mean_width_mw": 3332.277641493083,
+        "pinball_mw": 209.15784559152237,
+        "constant_band_coverage_pct": 78.61111111111111,
+        "naive_band_coverage_pct": 66.25
+      },
+      {
+        "month": "2026-05",
+        "hours": 744,
+        "coverage_pct": 68.95161290322581,
+        "below_p10_pct": 10.483870967741936,
+        "above_p90_pct": 20.56451612903226,
+        "mean_width_mw": 3007.9179060459387,
+        "pinball_mw": 250.8015828184732,
+        "constant_band_coverage_pct": 66.8010752688172,
+        "naive_band_coverage_pct": 84.54301075268818
+      },
+      {
+        "month": "2026-06",
+        "hours": 720,
+        "coverage_pct": 72.77777777777777,
+        "below_p10_pct": 7.5,
+        "above_p90_pct": 19.72222222222222,
+        "mean_width_mw": 2678.884822971751,
+        "pinball_mw": 227.38551834493634,
+        "constant_band_coverage_pct": 81.80555555555556,
+        "naive_band_coverage_pct": 88.19444444444444
+      },
+      {
+        "month": "2026-07",
+        "hours": 744,
+        "coverage_pct": 72.84946236559139,
+        "below_p10_pct": 22.71505376344086,
+        "above_p90_pct": 4.435483870967742,
+        "mean_width_mw": 2938.67359320503,
+        "pinball_mw": 218.13423550536663,
+        "constant_band_coverage_pct": 77.01612903225806,
+        "naive_band_coverage_pct": 94.48924731182797
+      },
+      {
+        "month": "2026-08",
+        "hours": 744,
+        "coverage_pct": 74.19354838709677,
+        "below_p10_pct": 13.03763440860215,
+        "above_p90_pct": 12.768817204301076,
+        "mean_width_mw": 2213.5008242947893,
+        "pinball_mw": 171.57067244151375,
+        "constant_band_coverage_pct": 81.85483870967742,
+        "naive_band_coverage_pct": 98.25268817204301
+      },
+      {
+        "month": "2026-09",
+        "hours": 720,
+        "coverage_pct": 84.02777777777779,
+        "below_p10_pct": 12.083333333333334,
+        "above_p90_pct": 3.888888888888889,
+        "mean_width_mw": 1778.1935292584674,
+        "pinball_mw": 111.18109090186636,
+        "constant_band_coverage_pct": 93.47222222222223,
+        "naive_band_coverage_pct": 100.0
+      },
+      {
+        "month": "2026-10",
+        "hours": 744,
+        "coverage_pct": 73.38709677419355,
+        "below_p10_pct": 6.989247311827956,
+        "above_p90_pct": 19.623655913978492,
+        "mean_width_mw": 2390.044646765476,
+        "pinball_mw": 196.59021123983462,
+        "constant_band_coverage_pct": 82.93010752688173,
+        "naive_band_coverage_pct": 85.61827956989248
+      },
+      {
+        "month": "2026-11",
+        "hours": 720,
+        "coverage_pct": 73.75,
+        "below_p10_pct": 18.194444444444443,
+        "above_p90_pct": 8.055555555555555,
+        "mean_width_mw": 3633.719743631774,
+        "pinball_mw": 274.735791025774,
+        "constant_band_coverage_pct": 71.38888888888889,
+        "naive_band_coverage_pct": 57.36111111111111
+      },
+      {
+        "month": "2026-12",
+        "hours": 744,
+        "coverage_pct": 73.65591397849462,
+        "below_p10_pct": 12.903225806451612,
+        "above_p90_pct": 13.440860215053762,
+        "mean_width_mw": 3394.8960978252926,
+        "pinball_mw": 293.00328742673435,
+        "constant_band_coverage_pct": 78.09139784946237,
+        "naive_band_coverage_pct": 76.61290322580645
+      },
+      {
+        "month": "2027-01",
+        "hours": 25,
+        "coverage_pct": 40.0,
+        "below_p10_pct": 0.0,
+        "above_p90_pct": 60.0,
+        "mean_width_mw": 3751.7733544011962,
+        "pinball_mw": 663.4170168159645,
+        "constant_band_coverage_pct": 32.0,
+        "naive_band_coverage_pct": 36.0
+      }
+    ]
+  }
+}
