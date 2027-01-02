@@ -22,7 +22,7 @@ the dashboard. No cloud account, no server.
 flowchart LR
     subgraph Sources
         E["éCO2mix (RTE, via ODRÉ)<br/>15-min consumption, RTE forecast, mix"]
-        W["Open-Meteo<br/>hourly temperature, 8 cities"]
+        W["Open-Meteo (ECMWF IFS)<br/>hourly temperature, 8 cities"]
     end
     subgraph "GitHub Actions (daily)"
         I["ingest.py<br/>incremental, idempotent,<br/>retries"] --> R[("raw Parquet<br/>data branch")]
@@ -47,48 +47,54 @@ flowchart LR
 | **Extract** | Downloads the éCO2mix history once (2012 onwards, ~25 MB), then only the last days of real-time data on each run; stores them as downloaded, partitioned by year or month. Re-running a day replaces a partition, never appends to it. | [`ingest.py`](src/gridforecast/ingest.py) |
 | **Transform** | dbt models on DuckDB read the Parquet files directly: type and deduplicate the two éCO2mix datasets, aggregate to hourly, weight city temperatures into a national one. | [`dbt/models`](dbt/models) |
 | **Test** | 19 dbt data tests: uniqueness, ranges, no missing hour, data freshness, and a cross-check between RTE's forecast and the measured consumption. A failure stops the run before any forecast is published. | [`schema.yml`](dbt/models/schema.yml), [`dbt/tests`](dbt/tests) |
-| **Forecast** | Gradient boosting (scikit-learn) on calendar, French holidays and bridge days, temperature (hour, day mean, slow average for building inertia) and consumption lags. Two more models on the same features, trained with a quantile loss and calibrated on a year they did not see, give the P10/P90 interval. | [`features.py`](src/gridforecast/features.py), [`model.py`](src/gridforecast/model.py), [`intervals.py`](src/gridforecast/intervals.py) |
+| **Forecast** | Gradient boosting (scikit-learn) on calendar, French holidays and bridge days, temperature (hour, day mean, slow average for building inertia, gaps with last week and with two days before) and consumption lags. Two more models on the same features, trained with a quantile loss and calibrated on a year they did not see, give the P10/P90 interval. | [`features.py`](src/gridforecast/features.py), [`model.py`](src/gridforecast/model.py), [`intervals.py`](src/gridforecast/intervals.py) |
 | **MLOps** | Weekly retrain on the full history, promotion only through a quality gate, registry of every version, append-only forecast log, scikit-learn version check at load time. | [`model.py`](src/gridforecast/model.py), [`forecast.py`](src/gridforecast/forecast.py) |
 | **Publish** | Static dashboard (Chart.js) with the forecasts and their interval, the live track record, the backtest, the registry and the data test results. | [`site/`](site/index.html), [`site.py`](src/gridforecast/site.py) |
 
 ## Results
 
-Mean absolute percentage error (MAPE) on hourly national consumption, figures of 31 December 2026.
-Three measures that do not answer the same question:
+Mean absolute percentage error (MAPE) on hourly national consumption. The model changed in January 2027 (weather
+source and two temperature features, see [#2](https://github.com/Oradixx/france-grid-forecast/pull/2)): the live
+lines below are the forecasts published by the **previous** model, the others score the **current** one.
 
 | Measure | Period | Our model | RTE day-ahead | Naive (same hour last week) |
 |---|---|---|---|---|
-| **Live**: forecasts published the day before, real weather forecasts | 90 days, 27 Sep - 30 Dec 2026 | **2.28 %** | 1.64 % | 6.70 % |
-| Live, last 30 scored days | 28 Nov - 30 Dec 2026 | 2.58 % | 1.99 % | 7.65 % |
-| Holdout: the 8 weeks before the last retrain, model trained on everything before | 2 Nov - 28 Dec 2026 | 2.64 % | 1.48 % | 7.98 % |
-| Backtest: trained once on 2012-2024 | 1 Jan 2025 - 31 Dec 2026, 17,505 hours | 2.23 % | not comparable (see below) | 6.42 % |
-| Same backtest, real-time data only | Nov - Dec 2026, 1,452 hours | 2.88 % | 1.48 % | 7.96 % |
+| **Live**, previous model: forecasts published the day before | 90 days, 27 Sep - 30 Dec 2026 | **2.28 %** | 1.64 % | 6.70 % |
+| Live, previous model, last 30 scored days | 28 Nov - 30 Dec 2026 | 2.58 % | 1.99 % | 7.65 % |
+| Holdout: the last 8 weeks, model trained on everything before | 6 Nov 2026 - 1 Jan 2027 | 2.13 % | 1.55 % | 7.85 % |
+| Backtest: trained once on 2012-2024 | 1 Jan 2025 - 1 Jan 2027, 17,542 hours | 1.87 % | not comparable (see below) | 6.42 % |
+| Same backtest, real-time data only | 1 Nov 2026 - 1 Jan 2027, 1,489 hours | 2.12 % | 1.53 % | 7.99 % |
 
-The **live** line is the number that counts; the [dashboard](https://oradixx.github.io/france-grid-forecast/)
-updates it every day. The model makes about a third of the naive baseline's error, and RTE's official forecast
-stays clearly better, which is expected from the grid operator's own forecasting team and weather inputs. The
-holdout and the backtest use observed temperatures, not weather forecasts (except the last 35 hours of the
-backtest, which the archive did not cover yet). Autumn and early winter are harder
-than the summer of the first run (holdout of September 2026: 1.87 %).
+The **live** record is the number that counts; the [dashboard](https://oradixx.github.io/france-grid-forecast/)
+updates it every day, with the model version of each day. RTE's official forecast stays better, which is expected
+from the grid operator's own forecasting team and weather inputs. The holdout and the backtest use observed
+temperatures, not weather forecasts (except for the last day, which the archive did not cover yet).
 
-**80 % interval (P10-P90)**, same backtest (trained on 2012-2024, tested on the 17,505 hours from 1 January 2025
-to 31 December 2026). Each bound should miss 10 % of the hours; the pinball loss scores both bounds, lower is better:
+**What the change should bring live**, from replaying past days with weather forecasts issued before each of them
+(95 % interval from resampling whole weeks). These are replays, not published forecasts:
+
+| Replay | Before | After | Gain (points) | P10-P90 coverage |
+|---|---|---|---|---|
+| 90 forecasts issued 27 Sep - 30 Dec 2026, weather files really used | 2.31 % | 1.97 % | 0.34 (0.15 to 0.53) | 79.6 % → 78.4 % |
+| 724 forecasts, 2025-2026, "before" weather rebuilt from archived forecasts | 2.25 % | 1.91 % | 0.34 (0.25 to 0.42) | 76.5 % → 78.4 % |
+
+**80 % interval (P10-P90)**, same backtest (trained on 2012-2024, tested on the 17,542 hours from 1 January 2025
+to 1 January 2027). Each bound should miss 10 % of the hours; the pinball loss scores both bounds, lower is better:
 
 | Band | Hours inside (target 80 %) | Below P10 / above P90 | Mean width | Pinball loss |
 |---|---|---|---|---|
-| Quantile models, calibrated (ours) | **75.1 %** (72.6-77.6) | 12.2 % / 12.8 % | 3.5 GW (6.8 %) | 276 MW |
-| Constant band around our forecast | 78.4 % (75.4-81.3) | 9.5 % / 12.1 % | 3.4 GW (6.7 %) | 270 MW |
-| Naive: last week × usual weekly change | 79.8 % (75.1-84.2) | 10.4 % / 9.8 % | 10.5 GW (20.8 %) | 873 MW |
+| Quantile models, calibrated (ours) | **77.7 %** (75.4-80.1) | 10.0 % / 12.3 % | 3.2 GW (6.2 %) | 238 MW |
+| Constant band around our forecast | 78.2 % (75.5-80.8) | 9.6 % / 12.2 % | 2.9 GW (5.7 %) | 226 MW |
+| Naive: last week × usual weekly change | 79.7 % (75.1-84.1) | 10.4 % / 9.9 % | 10.5 GW (20.8 %) | 873 MW |
 
-In brackets, a 95 % interval from resampling whole weeks. The table comes from a run on macOS; the same code run by
-GitHub Actions the same day, with five more hours of data, holds 75.9 % (73.4-78.4): the last point is not
-significant, and the dashboard shows the GitHub Actions figure. **Our band is too narrow**: it misses its 80 % target by
-5 points, on both sides, and more in 2026 (73.9 %) than in 2025 (76.2 %). A constant band around the point forecast
-(its usual error ratio on the calibration year) is closer to 80 % overall and has a slightly lower pinball loss,
-but it holds 70 % of the hours from November to March and 84 % from April to October: too narrow when consumption
-is high, too wide in summer. Ours holds 74 % and 76 %, so its meaning changes less with the season. Nothing was
-tuned on the test period to improve these figures. The live coverage is not measured yet: the log stores the band
-from its first publication on.
+In brackets, a 95 % interval from resampling whole weeks. The table comes from a run on macOS; the dashboard shows
+the run of GitHub Actions, which can differ by about a point. **Our band is a little too narrow**, mostly on the
+high side. A constant band around the point forecast (its usual error ratio on the calibration year) has a lower
+pinball loss, but it holds 73 % of the hours from November to March and 82 % from April to October: too narrow
+when consumption is high, too wide in summer. Ours holds 78 % and 77 %, so its meaning changes less with the
+season; in the coldest weather (smoothed temperature below 5 °C) it still holds only 73 %. Nothing was tuned on the
+test period to improve the band. The live coverage is not measured yet: the log stores the band from its first
+publication on.
 
 ## Design choices
 
@@ -152,7 +158,7 @@ Real sources are messier than tutorials:
   comparison is now only made on real-time data, and the live scores freeze the measured value the day it
   is first published.
 - **Quantile boosting is over-confident.** With the point model's settings, the raw P10 and P90 models held
-  65 % of the hours of a year they had not seen, not 80 %: the trees fit the training hours more tightly than
+  64 % of the hours of a year they had not seen, not 80 %: the trees fit the training hours more tightly than
   new ones. Early stopping did not help: scikit-learn checks it on a random 10 % of the training hours, which
   sit next to training hours and look just as easy, and it never stopped before the 600 iterations. Calibrating
   each bound on a held-out year fixed most of it; tuning the trees on 2024 did not.
@@ -160,11 +166,14 @@ Real sources are messier than tutorials:
   a holiday week): the daily miss rate stays correlated for 2 to 3 days. 17,500 hours are therefore far fewer
   independent observations, and a binomial interval for the coverage (±0.7 points) is about four times too
   narrow; resampling whole weeks gives ±2.5.
-- **Two sources of temperature.** The model learns from Open-Meteo's archive but receives its forecast API in
-  production, and the two do not agree even on past hours: over 94 issue dates (September to December 2026), the
-  forecast API is 0.8 °C warmer than the archive for the same past hours. A feature that compares tomorrow's
-  temperature with last week's therefore looks better in a backtest than it is live
-  ([#2](https://github.com/Oradixx/france-grid-forecast/pull/2)). Not corrected yet.
+- **One weather provider, two weather models.** The model learns from Open-Meteo's archive, which is ECMWF's IFS
+  model in recent years (the same values, hour for hour, in late 2026). By default, the forecast API mixes finer models instead (AROME, ICON), 0.8 °C
+  warmer than the archive on the same past hours, up to 1.3 °C in the evening. Production therefore compared a warm
+  tomorrow with a cooler last week, which the model never saw in training. Since January 2027 the forecast is asked
+  from IFS too. Alone, this fix did not improve the previous model (0.02 points, -0.05 to 0.09, over 724 days): the
+  warmer weather happened to offset its bias. It is needed by the features that compare temperatures.
+- **A hole must fail, not fall back.** Staging fills an hour missing from today's weather forecast with an older
+  one. An incomplete download now stops the run instead.
 - **Revisions.** Recent real-time values are revised and months move from "real time" to "consolidated"
   to "definitive": staging keeps the most final version of each timestamp.
 

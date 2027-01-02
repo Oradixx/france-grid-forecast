@@ -3,6 +3,7 @@ import io
 import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
+import pytest
 
 from gridforecast import config, ingest
 
@@ -126,3 +127,38 @@ def test_realtime_survives_a_column_sent_as_text(tmp_path, monkeypatch, capsys):
     out = capsys.readouterr().out   # the text dtype is 'object' or 'str' depending on pandas
     assert '::warning title=éCO2mix schema drift::hydraulique_fil_eau_eclusee arrived as ' in out
     assert 'converted back to numbers (1 non-numeric values set to null)' in out
+
+
+def _meteo_payload(cities=8, hole=None, misplaced=None):
+    hours = pd.date_range('2026-12-26', periods=240, freq='h').strftime('%Y-%m-%dT%H:%M').tolist()
+    if misplaced is not None:
+        hours[misplaced] = '2027-02-01T00:00'   # still 240 hours, but not the right ones
+    payload = [{'hourly': {'time': hours, 'temperature_2m': [5.0] * 240}} for _ in range(cities)]
+    if hole is not None:
+        payload[3]['hourly']['temperature_2m'][hole] = None
+    return payload
+
+
+def test_weather_forecast_comes_from_the_model_of_the_archive(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, 'LAKE', tmp_path)
+    monkeypatch.setattr(config, 'RAW_WEATHER', tmp_path)
+    asked = []
+    monkeypatch.setattr(ingest, 'get', lambda url, params: asked.append(params) or FakeResponse(payload=_meteo_payload()))
+    ingest.ingest_weather_forecast('2027-01-02')
+    assert asked[0]['models'] == 'ecmwf_ifs'
+    out = pd.read_parquet(tmp_path / 'forecast' / 'issued=2027-01-02.parquet')
+    assert out.groupby('city').size().to_dict() == {c: 240 for c in config.CITIES}
+
+
+@pytest.mark.parametrize('payload', [_meteo_payload(hole=200), _meteo_payload(cities=7), _meteo_payload(misplaced=180)],
+                         ids=['missing hour', 'missing city', 'misplaced hour'])
+def test_an_incomplete_weather_forecast_stops_the_run(payload, tmp_path, monkeypatch):
+    monkeypatch.setattr(config, 'RAW_ECO2MIX', tmp_path / 'eco2mix')
+    monkeypatch.setattr(config, 'RAW_WEATHER', tmp_path / 'weather')
+    for step in ('ingest_history', 'ingest_realtime', 'realtime_freshness'):
+        monkeypatch.setattr(ingest, step, lambda: None)
+    monkeypatch.setattr(ingest, 'ingest_weather_archive', lambda start=None: None)
+    monkeypatch.setattr(ingest, 'get', lambda url, params: FakeResponse(payload=payload))
+    with pytest.raises(ingest.IngestError, match='weather forecast'):
+        ingest.run()
+    assert not list(tmp_path.rglob('issued=*'))   # nothing stored that a later step could use

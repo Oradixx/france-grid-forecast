@@ -1,4 +1,7 @@
 import json
+import os
+import shutil
+import subprocess
 
 import duckdb
 import pandas as pd
@@ -78,3 +81,25 @@ def test_evaluate_and_site(grid, lake, tmp_path):
     out = site.build(grid, tmp_path / 'public')
     data = json.loads((out / 'data.json').read_text())
     assert data['forecasts'] and data['chart']['hours'] and (out / 'index.html').exists()
+
+
+def test_older_forecasts_do_not_mix_with_the_latest(lake, tmp_path):
+    """Files issued before the change of weather model are warmer: none of their hours may be used
+    once a new file exists, neither for tomorrow nor for the week temperatures are compared with."""
+    copy = tmp_path / 'lake'
+    shutil.copytree(lake, copy)
+    new = pd.read_parquet(copy / 'raw/weather/forecast/issued=2026-06-30.parquet')
+    for day in ('2026-06-28', '2026-06-29'):
+        shift = pd.Timestamp('2026-06-30') - pd.Timestamp(day)
+        new.assign(time_utc=new['time_utc'] - shift, temperature=new['temperature'] + 30,
+                   issued=day).to_parquet(copy / f'raw/weather/forecast/issued={day}.parquet', index=False)
+    env = {**os.environ, 'GRID_LAKE': str(copy), 'GRID_WAREHOUSE': str(tmp_path / 'w.duckdb')}
+    subprocess.run(['dbt', 'build', '--profiles-dir', '.', '--target-path', str(tmp_path / 'target'),
+                    '--select', 'cities', 'stg_weather', 'fct_temperature_hourly'], cwd=config.ROOT / 'dbt', check=True, env=env)
+    query = 'select hour_utc, temperature_c from fct_temperature_hourly order by hour_utc'
+    frames = []
+    for path in (config.WAREHOUSE, tmp_path / 'w.duckdb'):
+        con = duckdb.connect(str(path), read_only=True)
+        frames.append(con.sql(query).df())
+        con.close()
+    pd.testing.assert_frame_equal(*frames)

@@ -164,9 +164,16 @@ def ingest_weather_forecast(issued=None):
     date: the forecast used for a prediction must stay what it was at the time."""
     lat, lon = _coords()
     payload = get(config.METEO_FORECAST, {'latitude': lat, 'longitude': lon, 'hourly': 'temperature_2m',
-                                          'past_days': 7, 'forecast_days': 3, 'timezone': 'GMT'}).json()
+                                          'past_days': 7, 'forecast_days': 3, 'timezone': 'GMT',
+                                          'models': config.METEO_FORECAST_MODEL}).json()
     issued = issued or datetime.now(timezone.utc).date().isoformat()
-    df = _meteo_frame(payload).dropna(subset=['temperature'])
+    df = _meteo_frame(payload)
+    # staging would fill a hole with an older forecast, without a word: fail instead
+    expected = pd.date_range(df['time_utc'].min(), periods=24 * 10, freq='h')
+    got = df.dropna(subset=['temperature']).pivot(index='time_utc', columns='city', values='temperature')
+    missing = got.reindex(index=expected, columns=list(config.CITIES)).isna().sum()
+    if missing.any():
+        raise RuntimeError(f'incomplete {config.METEO_FORECAST_MODEL} forecast, missing hours per city: {missing[missing > 0].to_dict()}')
     df['issued'] = issued
     write_partition(df, config.RAW_WEATHER / 'forecast' / f'issued={issued}.parquet')
 

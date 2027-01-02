@@ -10,7 +10,7 @@ except the loss: the pinball loss of the 10th or the 90th percentile instead of 
 The point model itself is not changed: the band is a separate estimate, so the point forecast can,
 rarely, fall outside it.
 
-Quantile boosting alone is over-confident: on real data, the raw band held 65 % of the hours of a
+Quantile boosting alone is over-confident: on real data, the raw band held 64 % of the hours of a
 year it had not seen (2024) instead of 80 %, because the trees fit the hours they were trained on
 more tightly than new ones. So each bound is calibrated on hours the models did not see
 (conformalized quantile regression, Romano et al. 2019, one tail at a time): fit without the last

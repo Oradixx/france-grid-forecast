@@ -147,7 +147,7 @@ footer { color: var(--muted); font-size: 13px; margin-top: 28px; }
   <section class="card">
     <h2>How it works</h2>
     <ol class="flow">
-      <li><b>Extract</b>: every day GitHub Actions downloads the new éCO2mix data (RTE, 15-minute points) and Open-Meteo temperatures for 8 cities into Parquet files.</li>
+      <li><b>Extract</b>: every day GitHub Actions downloads the new éCO2mix data (RTE, 15-minute points) and Open-Meteo temperatures (ECMWF IFS model) for 8 cities into Parquet files.</li>
       <li><b>Transform and test</b>: dbt on DuckDB types, deduplicates and aggregates them to hourly tables, then runs the data tests above. A failed test stops the run: no forecast is published on bad data.</li>
       <li><b>Forecast</b>: a gradient-boosting model (scikit-learn) predicts the 24 hours of tomorrow from the calendar, holidays, temperature and consumption lags available at issue time. Two more, trained with a quantile loss on the same features and calibrated on a year they did not see, give the 80 % interval.</li>
       <li><b>Score and publish</b>: each forecast is logged, scored once measured, and this page is rebuilt.</li>
@@ -157,7 +157,7 @@ footer { color: var(--muted); font-size: 13px; margin-top: 28px; }
 
   <footer>
     Data: éCO2mix by RTE, via <a href="https://odre.opendatasoft.com/">ODRÉ</a> (Licence Ouverte 2.0) ·
-    Weather: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0) ·
+    Weather: <a href="https://open-meteo.com/">Open-Meteo</a>, ECMWF IFS model (CC BY 4.0) ·
     A personal project by Clément Vurpillot, not affiliated with RTE.
   </footer>
 </main>

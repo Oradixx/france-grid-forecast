@@ -25,6 +25,9 @@ ECO2MIX_REALTIME = 'eco2mix-national-tr'       # real time, last months, updated
 # Open-Meteo (free API for non-commercial use, data under CC BY 4.0)
 METEO_ARCHIVE = 'https://archive-api.open-meteo.com/v1/archive'
 METEO_FORECAST = 'https://api.open-meteo.com/v1/forecast'
+# The weather model of the forecast: the one the recent archive is made of. By default the
+# forecast API mixes finer models (AROME, ICON) that are 0.8 °C warmer on the same past hours.
+METEO_FORECAST_MODEL = 'ecmwf_ifs'
 
 # National temperature = weighted mean of large cities (weights: rough metro-area populations,
 # because heating and air conditioning follow where people live). One list for the whole project:
